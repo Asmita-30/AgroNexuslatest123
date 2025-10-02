@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fertilizer Recommendation System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { font-family: Arial, sans-serif; background:#f3f7f9; padding:20px; }
+    .container { background:white; padding:25px; border-radius:12px; max-width:750px; margin:auto; box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+    h2 { color:#2e7d32; text-align:center; }
+    label { display:block; margin:12px 0 5px; font-weight:600; }
+    select, input { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; }
+    button { margin-top:20px; width:30%; padding:12px; background:#2e7d32; color:white; border:none; border-radius:8px; cursor:pointer; font-size:16px;}
+    button:hover { background:#1b5e20;}
+    .result-section { margin-top:25px; padding:15px; border-radius:10px; background:#e3f2fd; }
+    .result-section h3 { margin-top:0; color:#2e7d32; }
+    ul { padding-left:20px; }
+    .back-btn { margin-top:30px; display:block; text-align:center; padding:12px; background:#2e7d32; color:white; border:none; border-radius:8px; font-size:16px; cursor:pointer; text-decoration:none;}
+    .back-btn:hover { background:#1b5e20;}
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>💧 Smart Fertilizer Recommendation</h2>
+  <form id="fertilizerForm">
+    <label>Crop Type:</label>
+    <select name="crop" required>
+      <option value="wheat">Wheat</option>
+      <option value="rice">Rice</option>
+      <option value="maize">Maize</option>
+      <option value="soybean">Soybean</option>
+      <option value="cotton">Cotton</option>
+    </select>
+
+    <label>Soil Nitrogen (N kg/ha):</label>
+    <input type="number" name="N" placeholder="Enter N value" required>
+
+    <label>Soil Phosphorus (P kg/ha):</label>
+    <input type="number" name="P" placeholder="Enter P value" required>
+
+    <label>Soil Potassium (K kg/ha):</label>
+    <input type="number" name="K" placeholder="Enter K value" required>
+
+    <label>Soil Moisture (%):</label>
+    <input type="number" name="moisture" placeholder="Enter moisture %" required>
+
+    <button type="submit"><i class="fas fa-seedling"></i> Recommend Fertilizer</button>
+  </form>
+
+  <!-- Results -->
+  <div id="results"></div>
+
+  <!-- Back to Home -->
+  <a href="home.html" class="back-btn"><i class="fas fa-home"></i> Back to Home</a>
+</div>
+
+<script>
+document.getElementById("fertilizerForm").addEventListener("submit", function(e){
+  e.preventDefault();
+
+  let crop = this.crop.value;
+  let N = parseInt(this.N.value);
+  let P = parseInt(this.P.value);
+  let K = parseInt(this.K.value);
+  let moisture = parseInt(this.moisture.value);
+
+  // -----------------------
+  // 1️⃣ Target Nutrient Requirements (dummy values)
+  // -----------------------
+  const targets = {
+    wheat: {N:150, P:40, K:60},
+    rice:  {N:120, P:30, K:60},
+    maize: {N:180, P:60, K:80},
+    soybean:{N:20,  P:40, K:50},
+    cotton:{N:150, P:50, K:60}
+  };
+
+  let t = targets[crop] || targets["wheat"];
+
+  let deficitN = Math.max(0, t.N - N);
+  let deficitP = Math.max(0, t.P - P);
+  let deficitK = Math.max(0, t.K - K);
+
+  // -----------------------
+  // 2️⃣ Fertilizer Logic
+  // -----------------------
+  let recommendations = [];
+  if(deficitN>0) recommendations.push(`Apply Urea: ~${Math.ceil(deficitN/0.46)} kg/ha`);
+  if(deficitP>0) recommendations.push(`Apply DAP: ~${Math.ceil(deficitP/0.46)} kg/ha`);
+  if(deficitK>0) recommendations.push(`Apply MOP: ~${Math.ceil(deficitK/0.60)} kg/ha`);
+  if(recommendations.length===0) recommendations.push("✅ Soil nutrients are sufficient. Apply compost to maintain fertility.");
+
+  // -----------------------
+  // 3️⃣ Moisture Advisory
+  // -----------------------
+  let moistureNote = "";
+  if(moisture < 25) moistureNote = "⚠ Soil moisture is too low. Irrigate before applying fertilizers.";
+  else if(moisture > 75) moistureNote = "⚠ Soil moisture is too high. Risk of leaching, avoid heavy N application.";
+  else moistureNote = "✔ Moisture level is suitable for fertilizer application.";
+
+  // -----------------------
+  // Show results
+  // -----------------------
+  let html = `
+    <div class="result-section">
+      <h3>1️⃣ Nutrient Deficits</h3>
+      <ul>
+        <li>Nitrogen deficit: ${deficitN} kg/ha</li>
+        <li>Phosphorus deficit: ${deficitP} kg/ha</li>
+        <li>Potassium deficit: ${deficitK} kg/ha</li>
+      </ul>
+    </div>
+
+    <div class="result-section">
+      <h3>2️⃣ Fertilizer Recommendation</h3>
+      <ul>${recommendations.map(r=>`<li>${r}</li>`).join("")}</ul>
+    </div>
+
+    <div class="result-section">
+      <h3>3️⃣ Moisture Advisory</h3>
+      <p>${moistureNote}</p>
+    </div>
+  `;
+
+  document.getElementById("results").innerHTML = html;
+});
+</script>
+
+</body>
+</html>

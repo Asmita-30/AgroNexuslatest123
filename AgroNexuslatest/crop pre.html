@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crop Prediction System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { font-family: Arial, sans-serif; background:#f2f7f3; padding:20px; }
+    .container { background:white; padding:25px; border-radius:12px; max-width:700px; margin:auto; box-shadow:0 4px 10px rgba(0,0,0,0.1);}
+    h2 { color:#2e7d32; text-align:center; }
+    label { display:block; margin:12px 0 5px; font-weight:600; }
+    select, input { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; }
+    button { margin-top:20px; width:30%; padding:12px; background:#2e7d32; color:white; border:none; border-radius:8px; cursor:pointer; font-size:16px;}
+    button:hover { background:#1b5e20; }
+    .result-section { margin-top:25px; padding:15px; border-radius:10px; background:#e8f5e9; }
+    .result-section h3 { margin-top:0; color:#1b5e20; }
+    ul { padding-left:20px; }
+
+    /* Back Button */
+    .back-btn {
+      margin-top:30px;
+      display:block;
+      text-align:center;
+      padding:12px;
+      background:#2e7d32;
+      color:white;
+      border:none;
+      border-radius:8px;
+      font-size:16px;
+      cursor:pointer;
+      text-decoration:none;
+    }
+    .back-btn:hover {
+      background:#1b5e20;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>🌱 Smart Crop Prediction</h2>
+  <form id="cropForm">
+    <label>Soil Type:</label>
+    <select name="soil">
+      <option value="alluvial">Alluvial</option>
+      <option value="black">Black</option>
+      <option value="sandy">Sandy</option>
+    </select>
+
+    <label>Season:</label>
+    <select name="season">
+      <option value="kharif">Kharif</option>
+      <option value="rabi">Rabi</option>
+    </select>
+
+    <label>Rainfall (mm):</label>
+    <input type="number" name="rainfall" placeholder="Enter rainfall value" required>
+
+    <label>Previous Crop:</label>
+    <select name="previous">
+      <option value="none">None</option>
+      <option value="wheat">Wheat</option>
+      <option value="rice">Rice</option>
+      <option value="maize">Maize</option>
+    </select>
+
+    <button type="submit"><i class="fas fa-chart-line"></i> Predict Crop</button>
+  </form>
+
+  <!-- Results -->
+  <div id="results"></div>
+
+  <!-- Back to Home Button -->
+  <a href="home.html" class="back-btn"><i class="fas fa-home"></i> Back to Home</a>
+</div>
+
+<script>
+document.getElementById("cropForm").addEventListener("submit", function(e){
+  e.preventDefault();
+
+  let soil = this.soil.value;
+  let season = this.season.value;
+  let rainfall = parseInt(this.rainfall.value);
+  let prev = this.previous.value;
+
+  // -----------------------
+  // 1️⃣ Agronomic Recommendation
+  // -----------------------
+  let recommended = [];
+  if(soil==="alluvial" && season==="kharif" && rainfall>200){
+    recommended = ["Paddy", "Maize", "Soybean"];
+  } else if(soil==="black" && season==="rabi" && rainfall>150){
+    recommended = ["Wheat", "Gram", "Cotton"];
+  } else if(soil==="sandy" && rainfall<180){
+    recommended = ["Millet", "Groundnut", "Pulses"];
+  } else {
+    recommended = ["Maize", "Barley", "Mustard"];
+  }
+
+  // Remove last season crop if repeating
+  if(prev!=="none"){
+    recommended = recommended.filter(crop => crop.toLowerCase()!==prev);
+  }
+
+  // -----------------------
+  // 2️⃣ Market & Demand Layer (dummy logic)
+  // -----------------------
+  let market = {
+    "Paddy":"⚠ Oversupply risk",
+    "Maize":"✔ Stable prices",
+    "Soybean":"📈 Rising demand",
+    "Wheat":"✔ Stable",
+    "Gram":"📈 Good demand",
+    "Cotton":"⚠ Price fluctuation",
+    "Millet":"✔ Niche demand",
+    "Groundnut":"📈 High demand",
+    "Pulses":"✔ Moderate demand",
+    "Barley":"⚠ Low demand",
+    "Mustard":"📈 Increasing demand"
+  };
+
+  let ranked = recommended.map(crop => ({
+    name: crop,
+    note: market[crop] || "No data"
+  }));
+
+  // -----------------------
+  // 3️⃣ Cost Estimation (dummy values ₹/acre)
+  // -----------------------
+  let costs = {
+    "Paddy":15000,
+    "Maize":12000,
+    "Soybean":10000,
+    "Wheat":13000,
+    "Gram":9000,
+    "Cotton":20000,
+    "Millet":8000,
+    "Groundnut":11000,
+    "Pulses":9500,
+    "Barley":7000,
+    "Mustard":8500
+  };
+
+  // -----------------------
+  // Show results
+  // -----------------------
+  let html = `
+    <div class="result-section">
+      <h3>1️⃣ Agronomic Recommendation</h3>
+      <p>Your soil & climate favor:</p>
+      <ul>${recommended.map(c=>`<li>${c}</li>`).join("")}</ul>
+    </div>
+
+    <div class="result-section">
+      <h3>2️⃣ Market & Demand Layer</h3>
+      <p>Profitability insights:</p>
+      <ul>${ranked.map(r=>`<li><b>${r.name}</b> → ${r.note}</li>`).join("")}</ul>
+    </div>
+
+    <div class="result-section">
+      <h3>3️⃣ Cost Estimation</h3>
+      <ul>${recommended.map(c=>`<li>${c}: ₹${costs[c] || 'N/A'} per acre</li>`).join("")}</ul>
+    </div>
+  `;
+
+  document.getElementById("results").innerHTML = html;
+});
+</script>
+
+</body>
+</html>
